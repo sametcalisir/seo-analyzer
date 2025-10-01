@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SEO Eksper - Sitenizi Zirveye Taşıyan Analiz Sihirbazınız</title>
+    <meta
+      name="description"
+      content="Web sitenizin SEO performansını artırın! Seo Eksper, kapsamlı analizleri ile anahtar kelimelerinizi optimize edin, rakiplerinizi izleyin ve üst sıralara çıkın."
+    />
+    <!-- Favicon -->
+    <link
+      rel="icon"
+      href="https://digitaleksper.com/wp-content/uploads/2023/11/cropped-Digitaleksper-Cerceveli-Logo-Favico-32x32.png"
+      sizes="32x32"
+    />
+    <link
+      rel="icon"
+      href="https://digitaleksper.com/wp-content/uploads/2023/11/cropped-Digitaleksper-Cerceveli-Logo-Favico-192x192.png"
+      sizes="192x192"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="https://digitaleksper.com/wp-content/uploads/2023/11/cropped-Digitaleksper-Cerceveli-Logo-Favico-180x180.png"
+    />
+    <!-- Bootstrap CDN -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Bootstrap Icon CDN -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <!-- Fontawesome CDN -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <!-- Chart.js  -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- CSS -->
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/styles.css') }}"
+    />
+  </head>
+  <body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="https://digitaleksper.com"
+          ><img
+            src="{{ url_for('static', filename='images/Digitaleksper-logo.png') }}"
+            alt="Digital Eksper Logo"
+            class="brand-logo pb-2"
+            style="max-width: 200px; height: auto; margin-left: 25px"
+        /></a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarSupportedContent"
+          aria-controls="navbarSupportedContent"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+          style="background-color: white"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+          <ul class="navbar-nav ms-auto mb-2 mb-lg-0 p-2">
+            <li class="nav-item">
+              <a class="nav-link" href="https://digitaleksper.com/iletisim"
+                >İletişim</a
+              >
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Header -->
+    <header class="section-head col-sm-12 mt-5">
+      <h1 class="text-center"><span>SEO Analiz</span> Aracı</h1>
+      <p class="text-center fs-3">
+        Web Sitenizi Analiz Edin, <span>Sıralamada Yükselin</span>
+      </p>
+    </header>
+
+    <!-- SEO Results -->
+    <section class="seo-results mt-5">
+      <div class="container">
+        <!-- form section -->
+        <section class="url-form">
+          <form
+            action="{{ url_for('index') }}"
+            id="urlForm"
+            class="mb-5"
+            method="post"
+            onsubmit="return validateForm()"
+          >
+            <div
+              class="row d-flex justify-content-center align-items-center gap-5"
+            >
+              <!-- Login URL -->
+              <div class="form-group col-12 col-md-5 col-lg-4">
+                <label class="fw-bold" for="url">Web Adresi</label>
+                <div class="input-group flex-nowrap mt-2">
+                  <span class="input-group-text" id="addon-wrapping"
+                    ><i class="bi bi-search"></i
+                  ></span>
+                  <input
+                    type="text"
+                    class="form-control"
+                    placeholder="digitaleksper.com"
+                    aria-label="Username"
+                    aria-describedby="addon-wrapping"
+                    id="url"
+                    name="url"
+                    required
+                  />
+                </div>
+              </div>
+
+              <!-- Random Number Captcha -->
+              <div class="form-group col-12 col-md-5 col-lg-4">
+                <label class="fw-bold" for="captcha">Güvenlik Kodu</label>
+                <div class="input-group flex-nowrap mt-2">
+                  <input
+                    type="text"
+                    class="form-control"
+                    placeholder="Güvenlik kodunu giriniz"
+                    aria-label="Captcha"
+                    id="captcha"
+                    name="captcha"
+                    required
+                  />
+                  <span class="input-group-text" id="random-number"> </span>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                class="btn btn-primary mt-3"
+                onclick="showLoadingAndSubmit()"
+              >
+                Analiz Et
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Bootstrap Toast Container -->
+        <div class="toast-container position-fixed bottom-0 end-0 p-3">
+          <div
+            class="toast"
+            role="alert"
+            aria-live="assertive"
+            aria-atomic="true"
+          >
+            <div class="toast-header">
+              <strong class="me-auto">Hata</strong>
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="toast"
+                aria-label="Close"
+              ></button>
+            </div>
+            <div class="toast-body" id="toast-message"></div>
+          </div>
+        </div>
+
+        <!-- SEO Data -->
+        <section class="result" id="resultSection">
+          {% if seo_data %}
+          <div class="d-flex flex-column flex-md-row">
+            {% if 'Error' in seo_data %}
+            <!-- URL Error -->
+            <div class="container error-container mb-5">
+              <span class="error-icon"
+                ><i class="bi bi-exclamation-triangle-fill"></i
+              ></span>
+              <p class="error-message">{{ seo_data['Error'] }}</p>
+            </div>
+
+            {% else %}
+            <!-- Actions to be taken if there is no Error -->
+            <div
+              class="accordion right col-lg-7 col-md-12 col-sm-12 order-md-first order-sm-first mb-5"
+              id="accordionPanelsStayOpenExample"
+            >
+              <!-- Meta Title -->
+              <div class="accordion-item">
+                <h2 class="accordion-header">
+                  <button
+                    id="metaTitleAccordionButton"
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseMetaTitle"
+                    aria-expanded="true"
+                    aria-controls="panelsStayOpen-collapseMetaTitle"
+                  >
+                    Meta Title Etiketi
+                  </button>
+                </h2>
+                <div
+                  id="panelsStayOpen-collapseMetaTitle"
+                  class="accordion-collapse collapse show"
+                >
+                  <div
+                    class="accordion-body d-flex justify-content-between"
+                    id="metaTitleAccordionBody"
+                  >
+                    <p>{{ seo_data['title'] | safe}}</p>
+                    <div
+                      class="information"
+                      style="cursor: pointer"
+                      onclick="toggleInformationTitle()"
+                    >
+                      <i class="bi bi-question-circle-fill"></i>
+                    </div>
+                  </div>
+                  <div class="information-text-title">
+                    <p>
+                      İdeal olarak, başlık etiketiniz 30 ile 60 karakter
+                      arasında (boşluk dahil) olmalıdır. Başlığınızın açıklayıcı
+                      olduğundan ve en önemli anahtar kelimelerinizi
+                      içerdiğinden emin olun. Her sayfanın benzersiz bir başlığı
+                      olduğundan emin olun.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Meta Description -->
+              <div class="accordion-item">
+                <h2 class="accordion-header">
+                  <button
+                    id="metaDescriptionAccordionButton"
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseMetDescription"
+                    aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseMetDescription"
+                  >
+                    Meta Description Etiketi
+                  </button>
+                </h2>
+                <div
+                  id="panelsStayOpen-collapseMetDescription"
+                  class="accordion-collapse collapse show"
+                >
+                  <div
+                    class="accordion-body d-flex justify-content-between"
+                    id="metaDescriptionAccordionBody"
+                  >
+                    <p>{{ seo_data['description'] | safe }}</p>
+                    <div
+                      class="information"
+                      style="cursor: pointer"
+                      onclick="toggleInformationDescription()"
+                    >
+                      <i class="bi bi-question-circle-fill"></i>
+                    </div>
+                  </div>
+                  <div class="information-text-description">
+                    <p>
+                      Meta açıklamaları 70 ila 160 karakter içerir (boşluklar
+                      dahil). Web sayfalarınızın arama sonuçlarında nasıl
+                      tanımlandığını ve görüntülendiğini etkilemenizi sağlar.
+                      Tüm web sayfalarınızın, açık ve en önemli anahtar
+                      kelimelerinizi içeren benzersiz bir meta açıklamasına
+                      sahip olduğundan emin olun (bunlar, kullanıcının arama
+                      sorgusunun bir kısmı veya tümü ile eşleştiğinde kalın
+                      görünür). İyi bir meta açıklama, organik bir reklam görevi
+                      görür, bu nedenle tıklama oranını en üst düzeye çıkarmak
+                      için açık bir harekete geçirme ifadesiyle çekici mesajlar
+                      kullanın.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Meta Keyword -->
+              <div class="accordion-item">
+                <h2 class="accordion-header">
+                  <button
+                    id="metaKeywordAccordionButton"
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseMetaKeyword"
+                    aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseMetaKeyword"
+                  >
+                    Meta Keyword Etiketi
+                  </button>
+                </h2>
+                <div
+                  id="panelsStayOpen-collapseMetaKeyword"
+                  class="accordion-collapse collapse show"
+                >
+                  <div
+                    class="accordion-body d-flex justify-content-between"
+                    id="metaKeywordAccordionBody"
+                  >
+                    <p>{{ seo_data['keyword'] }}</p>
+                    <div
+                      class="information"
+                      style="cursor: pointer"
+                      onclick="toggleInformationKeyword()"
+                    >
+                      <i class="bi bi-question-circle-fill"></i>
+                    </div>
+                  </div>
+                  <div class="information-text-keyword">
+                    <p>
+                      Meta Anahtar Kelimeler, bir Web sayfasının HTML kodunda
+                      görünen ve arama motorlarına sayfanın konusunun ne
+                      olduğunu söylemeye yardımcı olan belirli bir meta etiketi
+                      türüdür. Ancak, Google meta anahtar kelimeleri kullanamaz.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Meta Author -->
+              <div class="accordion-item">
+                <h2 class="accordion-header">
+                  <button
+                    id="metaAuthorAccordionButton"
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseMetaAuthor"
+                    aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseMetaAuthor"
+                  >
+                    Meta Author Kullanımı (Yazar Bilgisi)
+                  </button>
+                </h2>
+                <div
+                  id="panelsStayOpen-collapseMetaAuthor"
+                  class="accordion-collapse collapse show"
+                >
+                  <div
+                    class="accordion-body d-flex justify-content-between"
+                    id="metaAuthorAccordionBody"
+                  >
+                    <p>{{ seo_data['author'] }}</p>
+                    <div
+                      class="information"
+                      style="cursor: pointer"
+                      onclick="toggleInformationAuthor()"
+                    >
+                      <i class="bi bi-question-circle-fill"></i>
+                    </div>
+                  </div>
+                  <div class="information-text-author">
+                    <p>Oluşturduğunuz içerik için yazar bilgisidir.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Meta Robots -->
+              <div class="accordion-item">
+                <h2 class="accordion-header">
+                  <button
+                    id="metaRobotsAccordionButton"
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseMetaRobots"
+                    aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseMetaRobots"
+                  >
+                    Meta Robots Etiketi
+                  </button>
+                </h2>
+                <div
+                  id="panelsStayOpen-collapseMetaRobots"
+                  class="accordion-collapse collapse show"
+                >
+                  <div
+                    class="accordion-body d-flex justify-content-between"
+                    id="metaRobotsAccordionBody"
+                  >
+                    <p>{{ seo_data['robots'] }}</p>
+                    <div
+                      class="information"
+                      style="cursor: pointer"
+                      onclick="toggleInformationRobots()"
+                    >
+                      <i class="bi bi-question-circle-fill"></i>
+                    </div>
+                  </div>
+                  <div class="information-text-robots">
+                    <p>
+                      Sayfanızın Google indekslerine kapatmak veya açmak için
+                      kullanılan meta etiketidir.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Meta Publisher -->
+              <div class="accordion-item">
+                <h2 class="accordion-header">
+                  <button
+                    id="metaPublisherAccordionButton"
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseMetaPublisher"
+                    aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseMetaPublisher"
+                  >
+                    Meta Publisher Etiketi (Yayımcı Bilgisi)
+                  </button>
+                </h2>
+                <div
+                  id="panelsStayOpen-collapseMetaPublisher"
+                  class="accordion-collapse collapse show"
+                >
+                  <div
+                    class="accordion-body d-flex justify-content-between"
+                    id="metaPublisherAccordionBody"
+                  >
+                    <p>{{ seo_data['publisher'] }}</p>
+                    <div
+                      class="information"
+                      style="cursor: pointer"
+                      onclick="toggleInformationPublisher()"
+                    >
+                      <i class="bi bi-question-circle-fill"></i>
+                    </div>
+                  </div>
+                  <div class="information-text-publisher">
+                    <p>Oluşturduğunuz içerik için yayımcı bilgisidir.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Twitter Card -->
+              <div class="accordion-item">
+                <h2 class="accordion-header">
+                  <button
+                    id="twitterCardAccordionButton"
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseTwitterCard"
+                    aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseTwitterCard"
+                  >
+                    Twitter Card Meta Etiketi
+                  </button>
+                </h2>
+                <div
+                  id="panelsStayOpen-collapseTwitterCard"
+                  class="accordion-collapse collapse show"
+                >
+                  <div
+                    class="accordion-body d-flex justify-content-between"
+                    id="twitterCardAccordionBody"
+                  >
+                    <p>{{ seo_data['twitter_card'] }}</p>
+                    <div
+                      class="information"
+                      style="cursor: pointer"
+                      onclick="toggleInformationTwitter()"
+                    >
+                      <i class="bi bi-question-circle-fill"></i>
+                    </div>
+                  </div>
+                  <div class="information-text-twitter">
+                    <p>
+                      Twitter paylaşımlarında, sayfanın daha nitelikli
+                      gözükmesini sağlayan etiketlerdir.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Facebook Open Graph -->
+              <div class="accordion-item">
+                <h2 class="accordion-header">
+                  <button
+                    id="facebookOpenGraphAccordionButton"
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseFacebookOpenGraph"
+                    aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseFacebookOpenGraph"
+                  >
+                    Facebook Open Graph
+                  </button>
+                </h2>
+                <div
+                  id="panelsStayOpen-collapseFacebookOpenGraph"
+                  class="accordion-collapse collapse show"
+                >
+                  <div
+                    class="accordion-body d-flex justify-content-between"
+                    id="facebookOpenGraphAccordionBody"
+                  >
+                    <p>{{ seo_data['facebook_open_graph'] }}</p>
+                    <div
+                      class="information"
+                      style="cursor: pointer"
+                      onclick="toggleInformationFacebook()"
+                    >
+                      <i class="bi bi-question-circle-fill"></i>
+                    </div>
+                  </div>
+                  <div class="information-text-facebook">
+                    <p>
+                      Facebook paylaşımlarında, sayfanın daha nitelikli
+                      gözükmesini sağlayan etiketlerdir.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- URL  -->
+              <div class="accordion-item">
+                <h2 class="accordion-header">
+                  <button
+                    id="URLAccordionButton"
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseURL"
+                    aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseURL"
+                  >
+                    URL
+                  </button>
+                </h2>
+                <div
+                  id="panelsStayOpen-collapseURL"
+                  class="accordion-collapse collapse show"
+                >
+                  <div
+                    class="accordion-body d-flex justify-content-between"
+                    id="URLAccordionBody"
+                  >
+                    <p>{{ seo_data['url_length'] | safe }}</p>
+                    <div
+                      class="information"
+                      style="cursor: pointer"
+                      onclick="toggleInformationURL()"
+                    >
+                      <i class="bi bi-question-circle-fill"></i>
+                    </div>
+                  </div>
+                  <div class="information-text-url">
+                    <p>
+                      URL 4 ila 19 karakter içerir. URL’lerinizi kısa tutun ve
+                      mümkünse uzun alan adlarından kaçının. Açıklayıcı bir URL,
+                      arama motorları tarafından daha iyi tanınır. Bir
+                      kullanıcı, adres çubuğuna bakabilmeli ve sayfaya ulaşmadan
+                      önce sayfanın içeriği hakkında doğru bir tahminde
+                      bulunabilmelidir (örneğin;
+                      https://digitaleksper.com/seo-eksper/).
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Heading Title -->
+              <div class="accordion-item">
+                <h2 class="accordion-header">
+                  <button
+                    id="headingTitleAccordionButton"
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseHeadingTitle"
+                    aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseHeadingTitle"
+                  >
+                    Heading Title Etiketi
+                  </button>
+                </h2>
+                <div
+                  id="panelsStayOpen-collapseHeadingTitle"
+                  class="accordion-collapse collapse show"
+                >
+                  <div
+                    class="accordion-body d-flex justify-content-between"
+                    id="headingTitleAccordionBody"
+                  >
+                    <p>{{ seo_data['heading_title'] | safe }}</p>
+                    <div
+                      class="information"
+                      style="cursor: pointer"
+                      onclick="toggleInformationHeadingTitle()"
+                    >
+                      <i class="bi bi-question-circle-fill"></i>
+                    </div>
+                  </div>
+                  <div class="information-text-heading-title">
+                    <p>
+                      Anahtar kelimelerinizi başlıklarda kullanın ve birinci
+                      seviyenin (H1) en önemli anahtar kelimelerinizi
+                      içerdiğinden emin olun. Her sayfanın bir H1 etiketi
+                      olduğundan emin olmak önemli olsa da, asla sayfa başına
+                      birden fazla eklemeyin. Bunun yerine, birden çok H2 - H6
+                      etiketi kullanın.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Iframe -->
+              <div class="accordion-item">
+                <h2 class="accordion-header">
+                  <button
+                    id="iframeAccordionButton"
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseIframe"
+                    aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseIframe"
+                  >
+                    Iframe
+                  </button>
+                </h2>
+                <div
+                  id="panelsStayOpen-collapseIframe"
+                  class="accordion-collapse collapse show"
+                >
+                  <div
+                    class="accordion-body d-flex justify-content-between"
+                    id="iframeAccordionBody"
+                  >
+                    <p>{{ seo_data['iframe'] }}</p>
+                    <div
+                      class="information"
+                      style="cursor: pointer"
+                      onclick="toggleInformationIframe()"
+                    >
+                      <i class="bi bi-question-circle-fill"></i>
+                    </div>
+                  </div>
+                  <div class="information-text-iframe">
+                    <p>
+                      Çerçeveler web sayfanızda sorunlara neden olabilir, çünkü
+                      arama motorları içeriklerini taramaz veya dizine eklemez.
+                      Mümkün olduğunca çerçevelerden kaçının ve kullanmak
+                      zorundaysanız noframes etiketi kullanın.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Table -->
+              <div class="accordion-item">
+                <h2 class="accordion-header">
+                  <button
+                    id="tableAccordionButton"
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseTable"
+                    aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseTable"
+                  >
+                    Table
+                  </button>
+                </h2>
+                <div
+                  id="panelsStayOpen-collapseTable"
+                  class="accordion-collapse collapse show"
+                >
+                  <div
+                    class="accordion-body d-flex justify-content-between"
+                    id="tableAccordionBody"
+                  >
+                    <p>{{ seo_data['table'] }}</p>
+                    <div
+                      class="information"
+                      style="cursor: pointer"
+                      onclick="toggleInformationTable()"
+                    >
+                      <i class="bi bi-question-circle-fill"></i>
+                    </div>
+                  </div>
+                  <div class="information-text-table">
+                    <p>
+                      Eski HTML yapısı olan table etiketi, tarayıcıları
+                      yavaşlatmaktadır. Sayfanızda table etiket kullanımını
+                      göstermektedir.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Favicon -->
+              <div class="accordion-item">
+                <h2 class="accordion-header">
+                  <button
+                    id="faviconAccordionButton"
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseFavicon"
+                    aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseFavicon"
+                  >
+                    Favicon
+                  </button>
+                </h2>
+                <div
+                  id="panelsStayOpen-collapseFavicon"
+                  class="accordion-collapse collapse show"
+                >
+                  <div
+                    class="accordion-body d-flex justify-content-between"
+                    id="faviconAccordionBody"
+                  >
+                    <p>{{ seo_data['favicon'] }}</p>
+                    <div
+                      class="information"
+                      style="cursor: pointer"
+                      onclick="toggleInformationFavicon()"
+                    >
+                      <i class="bi bi-question-circle-fill"></i>
+                    </div>
+                  </div>
+                  <div class="information-text-favicon">
+                    <p>
+                      Favicons, bir markanın görünürlüğünü arttırır. Favicon,
+                      web sitenizi yer imlerine ekleyen kullanıcılar için
+                      özellikle önemli olduğundan, markanızla tutarlı olduğundan
+                      emin olun
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Responsive Design -->
+              <div class="accordion-item">
+                <h2 class="accordion-header">
+                  <button
+                    id="responsiveDesignAccordionButton"
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseResponsiveDesign"
+                    aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseResponsiveDesign"
+                  >
+                    Responsive Design
+                  </button>
+                </h2>
+                <div
+                  id="panelsStayOpen-collapseResponsiveDesign"
+                  class="accordion-collapse collapse show"
+                >
+                  <div
+                    class="accordion-body d-flex justify-content-between"
+                    id="responsiveDesignAccordionBody"
+                  >
+                    <p>{{ seo_data['responsive_design'] }}</p>
+                    <div
+                      class="information"
+                      style="cursor: pointer"
+                      onclick="toggleInformationResponsive()"
+                    >
+                      <i class="bi bi-question-circle-fill"></i>
+                    </div>
+                  </div>
+                  <div class="information-text-responsive">
+                    <p>
+                      Sayfanız tüm cihazlar için kullanılabilir olmalıdır.
+                      Responsive analizinizi aşağıda görebilirsiniz.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mobile Compatible -->
+              <div class="accordion-item">
+                <h2 class="accordion-header">
+                  <button
+                    id="mobileCompatibleAccordionButton"
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseMobileCompatible"
+                    aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseMobileCompatible"
+                  >
+                    Mobil Uyumluluk
+                  </button>
+                </h2>
+                <div
+                  id="panelsStayOpen-collapseMobileCompatible"
+                  class="accordion-collapse collapse show"
+                >
+                  <div
+                    class="accordion-body d-flex justify-content-between"
+                    id="mobileCompatibleAccordionBody"
+                  >
+                    <p>{{ seo_data['mobile'] }}</p>
+                    <div
+                      class="information"
+                      style="cursor: pointer"
+                      onclick="toggleInformationMobile()"
+                    >
+                      <i class="bi bi-question-circle-fill"></i>
+                    </div>
+                  </div>
+                  <div class="information-text-mobile">
+                    <p>
+                      Sayfanız mobil uyumlu olmalıdır. Mobil analizinizi aşağıda
+                      görebilirsiniz.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Images Without Alt  -->
+              <div class="accordion-item">
+                <h2 class="accordion-header">
+                  <button
+                    id="findImagesAccordionButton"
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseFindImages"
+                    aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseFindImages"
+                  >
+                    ALT Etiketi Olmayan Resimler
+                  </button>
+                </h2>
+                <div
+                  id="panelsStayOpen-collapseFindImages"
+                  class="accordion-collapse collapse show"
+                >
+                  <div
+                    class="accordion-body d-flex justify-content-between"
+                    id="findImagesAccordionBody"
+                  >
+                    <p>{{ seo_data['images_alt'] }}</p>
+                    <div
+                      class="information"
+                      style="cursor: pointer"
+                      onclick="toggleInformationImages()"
+                    >
+                      <i class="bi bi-question-circle-fill"></i>
+                    </div>
+                  </div>
+                  <div class="information-text-images">
+                    <p>
+                      Bu, Başlık Etiketi ve Meta Açıklamanızın Google arama
+                      sonuçlarında nasıl görüneceğine bir örnektir. Arama
+                      sonuçları listelerini oluşturmak için Başlık Etiketleri ve
+                      Meta Açıklamaları kullanılırken, arama motorları eksik,
+                      iyi yazılmış değil veya sayfadaki içerikle ilgili değilse
+                      bu açıklamaları kendilerini oluşturabilir. Başlık
+                      Etiketleri ve Meta Açıklamaları çok uzunsa kısa kesilir,
+                      bu nedenle önerilen karakter sınırları içinde kalmak
+                      önemlidir.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Links Without Title  -->
+              <div class="accordion-item">
+                <h2 class="accordion-header">
+                  <button
+                    id="linksTitleAccordionButton"
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseLinksTitle"
+                    aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseLinksTitle"
+                  >
+                    Title Etiketi Olmayan Linkler
+                  </button>
+                </h2>
+                <div
+                  id="panelsStayOpen-collapseLinksTitle"
+                  class="accordion-collapse collapse show"
+                >
+                  <div
+                    class="accordion-body d-flex justify-content-between"
+                    id="linksTitleAccordionBody"
+                  >
+                    <p>{{ seo_data['links_title'] | safe }}</p>
+                    <div
+                      class="information"
+                      style="cursor: pointer"
+                      onclick="toggleInformationLinksTitle()"
+                    >
+                      <i class="bi bi-question-circle-fill"></i>
+                    </div>
+                  </div>
+                  <div class="information-text-links-title">
+                    <p>
+                      Sayfanızda bulunan linklerin daha açıklayıcı olmasını
+                      sağlayan etiketlerdir.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endif %}
+
+            <!-- Score  -->
+            <div
+              class="container score left col-lg-5 col-md-12 col-sm-12 order-md-last order-sm-last"
+            >
+              <!-- Percentile  -->
+              <div class="chart mb-5">
+                <canvas id="percentageChart"></canvas>
+                <div id="successCountLabel"></div>
+              </div>
+
+              <!-- correct and incorrect numbers -->
+              <div class="score container">
+                <div
+                  class="score d-flex justify-content-center align-items-center gap-5"
+                >
+                  <p class="text-center fw-bold" style="color: green">
+                    Doğru Sayısı<br />
+                    <span id="success-count">0</span>
+                  </p>
+                  <p class="text-center fw-bold" style="color: red">
+                    Hata Sayısı<br />
+                    <span id="error-count">0</span>
+                  </p>
+                </div>
+              </div>
+
+              <!-- Meta Charset and Language -->
+              <div class="charset-lang bg-information gap-5 mt-5">
+                <div
+                  class="charset-lang-container d-flex justify-content-between align-items-center"
+                >
+                  <div class="charset-title d-flex gap-2 mt-3">
+                    <p>
+                      <i class="bi bi-info-circle-fill checkInfo"></i>
+                      Meta Charset:
+                    </p>
+                    <div class="charset-text">
+                      <p>{{ seo_data['charset'] }}</p>
+                    </div>
+                  </div>
+                  <div class="language-title d-flex gap-2 mt-3">
+                    <p>Sayfa Dil Etiketi:</p>
+                    <div class="language-text">
+                      <p>{{ seo_data['lang'] }}</p>
+                    </div>
+                  </div>
+                  <div
+                    class="information"
+                    style="cursor: pointer"
+                    onclick="toggleInformationCharsetLang()"
+                  >
+                    <i class="bi bi-question-circle-fill"></i>
+                  </div>
+                </div>
+                <div class="information-text-charset-lang">
+                  <p>
+                    <span class="mb-2"
+                      >Dil / karakter kodlamasını belirtmek, özel karakterlerin
+                      oluşturulmasında problemleri önleyebilir.</span
+                    >
+                    Beyan ettiğiniz dilin Google tarafından algılanan dille aynı
+                    olduğundan emin olun. Ayrıca, içeriğin dilini her sayfanın
+                    HTML kodunda tanımlayın.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Canonical -->
+              <div class="canonical bg-information gap-3 mt-5">
+                <div
+                  class="canonical-container d-flex justify-content-between align-items-center"
+                >
+                  <div class="canonical-title mt-3">
+                    <p>
+                      <i class="bi bi-info-circle-fill checkInfo"></i>
+                      Canonical :
+                    </p>
+                  </div>
+                  <div class="canonical-text mt-3">
+                    <p>{{ seo_data['canonical'] }}</p>
+                  </div>
+                  <div
+                    class="information"
+                    style="cursor: pointer"
+                    onclick="toggleInformationCanonical()"
+                  >
+                    <i class="bi bi-question-circle-fill"></i>
+                  </div>
+                </div>
+                <div class="information-text-canonical">
+                  <p>
+                    Canonical link elemanı ile içerik olarak birbirinin aynısı
+                    ya da çok benzer olan sayfaların birden fazla kez
+                    indekslenmesini önleyebilmekteyiz.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Internal Links -->
+              <div class="internal-links bg-information mt-5">
+                <div class="internal-links-container">
+                  <div
+                    class="internal_links-title d-flex justify-content-between align-items-center"
+                  >
+                    <p>
+                      <i class="bi bi-info-circle-fill checkInfo"></i>
+                      İç Bağlantılar
+                    </p>
+                    <div
+                      class="information"
+                      style="cursor: pointer"
+                      onclick="toggleInformationInternalLinks()"
+                    >
+                      <i class="bi bi-question-circle-fill"></i>
+                    </div>
+                  </div>
+                  <div class="internal_links-text">
+                    <p>{{ seo_data['internal_links'] | safe }}</p>
+                  </div>
+                </div>
+                <div class="information-text-internal-links">
+                  <p>
+                    Bir sayfaya eklemeniz gereken bağlantı sayısında kesin bir
+                    sınır bulunmamakla birlikte, en iyi uygulama 200 bağlantıyı
+                    aşmamaktır. Bağlantılar bir sayfadan diğerine değer iletir,
+                    ancak geçirilebilecek değer miktarı bir sayfadaki tüm
+                    bağlantılar arasında bölünür. Bu, gereksiz bağlantılar
+                    eklemenin, diğer linklerinize atfedilen potansiyel değerin
+                    etkisini azaltacağı anlamına gelir. Nofollow özniteliğinin
+                    kullanılması, değerin bağlantı sayfasına iletilmesini önler,
+                    ancak bu bağlantıların her bağlantıdan geçirilen değeri
+                    hesaplarken hala dikkate alındığına dikkat etmek önemlidir,
+                    böylece Nofollow bağlantıları da pagerank' değerini
+                    azaltabilir.
+                  </p>
+                </div>
+              </div>
+
+              <!-- External Links -->
+              <div class="external-links bg-information mt-5">
+                <div class="external-links-container">
+                  <div
+                    class="external_links-title d-flex justify-content-between align-items-center"
+                  >
+                    <p>
+                      <i class="bi bi-info-circle-fill checkInfo"></i>
+                      Dış Bağlantılar
+                    </p>
+                    <div
+                      class="information"
+                      style="cursor: pointer"
+                      onclick="toggleInformationExternalLinks()"
+                    >
+                      <i class="bi bi-question-circle-fill"></i>
+                    </div>
+                  </div>
+                  <div class="external_links-text">
+                    <p>{{ seo_data['external_links'] | safe }}</p>
+                  </div>
+                </div>
+                <div class="information-text-external-links">
+                  <p>
+                    Sitenizden dışarı verilen her link sizi tehlikeye
+                    sokmaktadır. Link vermek zorunda olduğunuz durumlarda
+                    rel="nofollow" etiketini kullanmanızı önermekteyiz.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Keyword Analysis -->
+              <div class="keyword_analysis bg-information mt-5 mb-5">
+                <div class="keyword-analysis-container">
+                  <div
+                    class="keyword_analysis-title d-flex justify-content-between align-items-center"
+                  >
+                    <p>
+                      <i class="bi bi-info-circle-fill checkInfo"></i>
+                      Anahtar Kelime Analizi
+                    </p>
+                    <div
+                      class="information"
+                      style="cursor: pointer"
+                      onclick="toggleInformationKeywordAnalysis()"
+                    >
+                      <i class="bi bi-question-circle-fill"></i>
+                    </div>
+                  </div>
+                  <div class="keyword_analysis-text">
+                    <p>{{ seo_data['keyword_analysis'] | safe }}</p>
+                  </div>
+                </div>
+                <div class="information-text-keyword-analysis">
+                  <p>
+                    Bu Anahtar Kelime Bulutu, sayfadaki anahtar kelime kullanım
+                    sıklığı hakkında fikir verir. Kitlenizin kullandığı anahtar
+                    kelimeleri anlamak için anahtar kelime araştırması yapmak
+                    önemlidir. Hangi anahtar kelimeleri hedefleyeceğinizi
+                    seçmenize yardımcı olmak için çevrimiçi olarak
+                    kullanılabilen birkaç anahtar kelime araştırma aracı vardır.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {% endif %}
+        </section>
+      </div>
+    </section>
+
+    <div class="border-bottom"></div>
+
+    <!-- What is the SEO -->
+    <section class="what-is-seo mt-5 mb-5">
+      <div class="section-head col-sm-12">
+        <h2><span>SEO Analizi</span> Nedir ?</h2>
+        <div class="container">
+          <p>
+            Seo analizi, web sitenizin arama motorlarında (Google, Bing, Yandex
+            vb.) daha üst sıralarda yer almasını sağlayacak eksik ve hataları
+            belirleme sürecidir. Bu analizler, sitenizin arama motoru
+            optimizasyonu (SEO) açısından ne kadar iyi optimize edildiğini
+            gösterir ve iyileştirmeye yönelik yol haritası çizebilmenizi sağlar.
+          </p>
+        </div>
+      </div>
+      <div class="container">
+        <div class="row">
+          <div class="col-md-6 mb-5">
+            <ul>
+              <h3>Seo Analizi İle:</h3>
+              <li>
+                <i class="bi bi-check2"></i>
+                Web sitenizin arama motorlarında hangi anahtar kelimelerde
+                sıralandığını görebilirsiniz.
+              </li>
+              <li>
+                <i class="bi bi-check2"></i>
+                Sitenizin teknik SEO açıdan (yüklenme hızı, site haritası,
+                robots.txt dosyası vb.) ne kadar iyi optimize olduğunu
+                öğrenebilirsiniz.
+              </li>
+              <li>
+                <i class="bi bi-check2"></i>
+                Sitenizin içeriğinin SEO açıdan (anahtar kelime yoğunluğu, meta
+                etiketler, başlık etiketleri vb.) ne kadar iyi optimize olduğunu
+                görebilirsiniz.
+              </li>
+              <li>
+                <i class="bi bi-check2"></i>
+                Rakiplerinizin SEO stratejilerini analiz edebilirsiniz.
+              </li>
+              <li>
+                <i class="bi bi-check2"></i>
+                Sitenizin SEO performansını zaman içinde takip edebilirsiniz.
+              </li>
+            </ul>
+            <!-- <img
+              src="{{ url_for('static', filename='images/seo-analizi-nedir.webp') }}"
+              alt="SEO Analizi Nedir"
+              style="max-width: 100%; height: auto"
+            /> -->
+          </div>
+          <div
+            class="col-md-6 d-flex align-items-center justify-content-center mb-5"
+          >
+            <ul>
+              <h3>Seo Analizinin Faydaları:</h3>
+              <li>
+                <i class="bi bi-check2"></i>
+                Daha fazla organik trafik: Seo analizi ile sitenizin arama
+                motorlarındaki sıralamasını yükselterek daha fazla organik
+                trafik elde edebilirsiniz.
+              </li>
+              <li>
+                <i class="bi bi-check2"></i>
+                Daha fazla satış ve dönüşüm: Artan organik trafik ile daha fazla
+                satış ve dönüşüm elde edebilirsiniz.
+              </li>
+              <li>
+                <i class="bi bi-check2"></i>
+                Daha iyi bir marka bilinirliği: Arama motorlarında daha üst
+                sıralarda yer almak marka bilinirliğinizi artırır.
+              </li>
+              <li>
+                <i class="bi bi-check2"></i>
+                Rakiplerinizin önüne geçmek: Seo analizi ile rakiplerinizin SEO
+                stratejilerini analiz ederek onları geride bırakabilirsiniz.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="border-bottom"></div>
+
+    <!-- How to do SEO analysis -->
+    <section class="how-seo-analysis mt-5 mb-5">
+      <div class="section-head col-sm-12">
+        <h4><span>SEO Analizi</span> Nasıl Yapılır?</h4>
+      </div>
+      <div class="container">
+        <div class="row">
+          <div
+            class="col-md-6 mb-5 d-flex align-items-center justify-content-center"
+          >
+            <ul>
+              <li>
+                <i class="bi bi-check2"></i>
+                Sektörünüzdeki en iyi rakipleri ve SEO performanslarını
+                ayrıntılandıran rekabetçi SEO analizleri.
+              </li>
+              <li>
+                <i class="bi bi-check2"></i>
+                Mevcut pozisyonlar, pozisyon rekabeti, aylık aramalar, organik
+                TO ve rakip anahtar kelimeleri içeren anahtar kelime performans
+                raporları.
+              </li>
+              <li>
+                <i class="bi bi-check2"></i>
+                Spam, düşük kaliteli bağlantıları tanımlamak için denetimler.
+              </li>
+              <li>
+                <i class="bi bi-check2"></i>
+                Bağlantı kurma etkinliklerini ölçmek için sayfa dışı bağlantı
+                kurma raporları.
+              </li>
+              <li>
+                <i class="bi bi-check2"></i>
+                Yük hızı ve gezinme gibi sayfa performans verileri.
+              </li>
+              <li>
+                <i class="bi bi-check2"></i>
+                Site yerleşimi ve yapısı hakkında bilgiler.
+              </li>
+              <li>
+                <i class="bi bi-check2"></i>
+                Yinelenen içeriği ve içerik bulunmayan sayfaları tanımlayan
+                içerik denetimi.
+              </li>
+              <li>
+                <i class="bi bi-check2"></i>
+                Görüntüler için alt metnin kullanılması.
+              </li>
+              <li>
+                <i class="bi bi-check2"></i>
+                Meta açıklamaların kullanımı.
+              </li>
+              <li>
+                <i class="bi bi-check2"></i>
+                Sosyal medya entegrasyonunun kullanımı.
+              </li>
+              <li>
+                <i class="bi bi-check2"></i>
+                Site tasarımının masaüstü ve mobil cihazlara duyarlılığı.
+              </li>
+              <li>
+                <i class="bi bi-check2"></i>
+                Bu, kapsamlı bir SEO analiz raporunda görebileceğiniz birkaç
+                parçadır.
+              </li>
+            </ul>
+          </div>
+          <div class="col-md-6 mb-5">
+            <img
+              src="{{ url_for('static', filename='images/seo-analizi-nasil-yapilir.jpeg') }}"
+              alt="SEO Analizi Nasıl Yapılır"
+              style="max-width: 100%; height: auto"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="border-bottom"></div>
+
+    <!-- What is SEO Analysis Used for? -->
+    <section class="seo-benefit pt-5 pb-5">
+      <div class="container">
+        <div class="row">
+          <div class="section-head col-sm-12">
+            <h4><span>SEO Analizi</span> Ne İşe Yarar?</h4>
+          </div>
+
+          <div class="col-lg-4 col-sm-6">
+            <div class="item">
+              <span class="icon feature_box_col_one"
+                ><i class="fa fa-fw fa-key circle"></i
+              ></span>
+              <h6 class="fw-bold">Anahtar Kelime Analizi</h6>
+              <p>
+                Web sitenizin arama motorlarında daha üst sıralarda yer alması
+                için başarılı bir anahtar kelime analizi yapılmalıdır. Anahtar
+                kelimelerinizi dikkatlice seçmek, hedef kitlenizin arama
+                alışkanlıklarını ve taleplerini anlamak anlamına gelir. Bu
+                analiz, rekabet düzeyini belirlemek ve potansiyel anahtar
+                kelimeleri tespit etmek için önemlidir.
+              </p>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-sm-6">
+            <div class="item">
+              <span class="icon feature_box_col_two"
+                ><i class="fa-solid fa-signal"></i
+              ></span>
+              <h6 class="fw-bold">Site Yapısı ve İçerik Analizi</h6>
+              <p>
+                Sitenizin genel yapısını ve içeriğini değerlendirmek, kullanıcı
+                deneyimini artırmak için önemlidir. Sayfa başlıkları, meta
+                açıklamalar ve başlık etiketleri gibi HTML öğeleri, arama
+                motorlarına sitenizin içeriği hakkında bilgi verir. İçerik
+                kalitesi, benzersizlik ve düzenli güncellemeler de arama motoru
+                optimizasyonunu destekleyen kritik unsurlardır.
+              </p>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-sm-6">
+            <div class="item">
+              <span class="icon feature_box_col_three"
+                ><i class="fa-solid fa-gear"></i
+              ></span>
+              <h6 class="fw-bold">Teknik SEO Analizi</h6>
+              <p>
+                Web sitenizin teknik detaylarını kontrol etmek, performansı
+                optimize etmek ve arama motorlarıyla uyumlu hale getirmek
+                önemlidir. Hızlı yüklenen sayfalar, doğru URL yapıları ve
+                güvenli bağlantılar, teknik SEO'nun temel unsurlarıdır.
+              </p>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-sm-6">
+            <div class="item">
+              <span class="icon feature_box_col_four"
+                ><i class="fa-solid fa-link"></i
+              ></span>
+              <h6 class="fw-bold">Bağlantı Profili Analizi</h6>
+              <p>
+                Web sitenizin bağlantı profili, arama motorları tarafından
+                dikkate alınan önemli bir faktördür. Kaliteli ve güvenilir
+                sitelerden gelen bağlantılar, sitenizin otoritesini artırabilir.
+                Bu nedenle, bağlantı profili analizi yaparak zararlı veya düşük
+                kaliteli bağlantılardan kaçınılmalıdır.
+              </p>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-sm-6">
+            <div class="item">
+              <span class="icon feature_box_col_five"
+                ><i class="fa-solid fa-square-share-nodes"></i
+              ></span>
+              <h6 class="fw-bold">
+                Sosyal Medya Entegrasyonu ve Paylaşım Analizi
+              </h6>
+              <p>
+                Sosyal medya, bir web sitesinin online varlığını güçlendiren
+                önemli bir faktördür. Web sitenizdeki içeriklerin sosyal medya
+                üzerinden nasıl paylaşıldığını ve bu paylaşımların etkisini
+                değerlendirmek, marka bilinirliğini artırmak için kritiktir.
+                Sosyal medya stratejisinin, SEO hedefleriyle uyumlu olduğundan
+                emin olunmalıdır.
+              </p>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-sm-6">
+            <div class="item">
+              <span class="icon feature_box_col_six"
+                ><i class="fa-solid fa-magnifying-glass-chart"></i
+              ></span>
+              <h6 class="fw-bold">Rakip Analizi</h6>
+              <p>
+                Rakip analizi yapmak, sektördeki gelişmeleri takip etmek ve
+                rakip web sitelerinin stratejilerinden ders çıkarmak açısından
+                önemlidir. Hangi anahtar kelimelerde başarılı olduklarını
+                anlamak ve kendi stratejilerinizi güçlendirmek, rekabet avantajı
+                sağlayabilir. Bu analiz süreci, sürekli olarak değişen SEO
+                trendlerini anlamak için de kullanılmalıdır.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="border-bottom"></div>
+
+    <!-- FAQ -->
+    <section class="faq mt-5">
+      <div class="section-head col-sm-12">
+        <h4><span>Sıkça Sorulan</span> Sorular</h4>
+      </div>
+
+      <div class="container">
+        <div class="row">
+          <div class="col-md-6">
+            <div class="accordion" id="accordionPanelsStayOpenExample">
+              <div class="accordion-item faq-accordion-item">
+                <h2 class="accordion-header faq-accordion-header">
+                  <button
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseOne"
+                    aria-expanded="true"
+                    aria-controls="panelsStayOpen-collapseOne"
+                  >
+                    SEO Eksper Nedir?
+                  </button>
+                </h2>
+                <div
+                  id="panelsStayOpen-collapseOne"
+                  class="accordion-collapse collapse"
+                >
+                  <div class="accordion-body">
+                    SEO Eksper, web sitelerinizin arama motoru optimizasyonunu
+                    (SEO) değerlendirmenize yardımcı olan bir çevrimiçi analiz
+                    aracıdır. Sayfa performansınızı analiz edebilir, SEO dostu
+                    öneriler alabilir ve diğer önemli faktörleri
+                    öğrenebilirsiniz.
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item faq-accordion-item">
+                <h2 class="accordion-header faq-accordion-header">
+                  <button
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseTwo"
+                    aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseTwo"
+                  >
+                    Seo Eksper'i Nasıl Kullanabilirim?
+                  </button>
+                </h2>
+                <div
+                  id="panelsStayOpen-collapseTwo"
+                  class="accordion-collapse collapse"
+                >
+                  <div class="accordion-body">
+                    Aracı kullanmak oldukça basittir. Web sitenizin URL'sini
+                    giriş kutusuna ekleyin daha sonra 4 haneli güvenlik kodunu
+                    girin ve "Analiz Et" düğmesine tıklayın. Analiz
+                    tamamlandığında, raporları görüntüleyebilir ve önerileri
+                    inceleyebilirsiniz.
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item faq-accordion-item">
+                <h2 class="accordion-header faq-accordion-header">
+                  <button
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseThree"
+                    aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseThree"
+                  >
+                    SEO Eksper hangi bilgileri sağlar?
+                  </button>
+                </h2>
+                <div
+                  id="panelsStayOpen-collapseThree"
+                  class="accordion-collapse collapse"
+                >
+                  <div class="accordion-body">
+                    SEO Eksper, meta etiketler, başlık yapısı, anahtar kelime
+                    kullanımı ve diğer SEO faktörlerini değerlendirir. Ayrıca,
+                    sayfanızın kullanıcı deneyimini geliştirmek için öneriler
+                    sunar.
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item faq-accordion-item">
+                <h2 class="accordion-header faq-accordion-header">
+                  <button
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseFour"
+                    aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseFour"
+                  >
+                    SEO Eksper'in ücretsiz ve ücretli sürümleri arasındaki fark
+                    nedir?
+                  </button>
+                </h2>
+                <div
+                  id="panelsStayOpen-collapseFour"
+                  class="accordion-collapse collapse"
+                >
+                  <div class="accordion-body">
+                    Ücretsiz sürüm temel SEO analizi sunarken, ücretli sürüm ek
+                    özellikler ve detaylı raporlama seçenekleri içerir. Ücretli
+                    sürüm, gelişmiş analitik ve özelleştirilebilir raporlar
+                    sağlar.
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item faq-accordion-item">
+                <h2 class="accordion-header faq-accordion-header">
+                  <button
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseFive"
+                    aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseFive"
+                  >
+                    SEO Eksper analiz sonuçları ne anlama gelmektedir?
+                  </button>
+                </h2>
+                <div
+                  id="panelsStayOpen-collapseFive"
+                  class="accordion-collapse collapse"
+                >
+                  <div class="accordion-body">
+                    Raporlarımız genellikle renk kodlu ve açıklayıcı grafikler
+                    içerir. Yeşil genellikle iyi, mavi bilgilendirici, kırmızı
+                    ise iyileştirme gerektiren alanları gösterir. Her faktör
+                    için detaylı açıklamalar sunulur.
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item faq-accordion-item">
+                <h2 class="accordion-header faq-accordion-header">
+                  <button
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseSix"
+                    aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseSix"
+                  >
+                    SEO Eksper kullanmak güvenli midir?
+                  </button>
+                </h2>
+                <div
+                  id="panelsStayOpen-collapseSix"
+                  class="accordion-collapse collapse"
+                >
+                  <div class="accordion-body">
+                    Evet, SEO Eksper kullanıcı verilerini gizli tutar ve analiz
+                    sonuçları sadece sizinle paylaşılır. Detaylı gizlilik
+                    politikamızı inceleyerek daha fazla bilgi edinebilirsiniz.
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-item faq-accordion-item">
+                <h2 class="accordion-header faq-accordion-header">
+                  <button
+                    class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseSeven"
+                    aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseSeven"
+                  >
+                    Karşılaşılan yaygın sorunlar nelerdir ve destek almak için
+                    nereye başvurabilirim?
+                  </button>
+                </h2>
+                <div
+                  id="panelsStayOpen-collapseSeven"
+                  class="accordion-collapse collapse"
+                >
+                  <div class="accordion-body">
+                    Sorun yaşarsanız veya destek ihtiyacınız olursa,
+                    <span class="fw-bold">seoeksper@digitaleksper.com</span>
+                    üzerinden bizimle iletişime geçebilirsiniz.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <img
+              src="{{ url_for('static', filename='images/sss.webp') }}"
+              alt="SEO Eksper SSS"
+              style="max-width: 100%; height: auto"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-lg-start bg-body text-muted mt-5">
+      <!-- Line -->
+      <section class="border-bottom"></section>
+
+      <section class="links">
+        <div class="container text-center text-md-start mt-5">
+          <!-- Grid row -->
+          <div class="row mt-3">
+            <!-- Digital Eksper Info -->
+            <div class="col-md-3 col-lg-4 col-xl-3 mx-auto mb-4">
+              <!-- Content -->
+              <h6 class="fw-bold mb-4">
+                <img
+                  src="{{ url_for('static', filename='images/Digitaleksper-logo.png') }}"
+                  alt="Digital Eksper Logo"
+                  style="max-width: 200px; height: auto"
+                />
+              </h6>
+              <p>
+                Digitaleksper.com
+                <span class="fw-bold">“dijital asistanınız”</span>
+                sloganıyla faaliyet göstermeye başlamıştır. Dijital kimlik
+                oluşturma, web ve sosyal medya yönetim desteği ile danışanlarını
+                zirveye ulaştırmayı görev benimsemiştir.
+              </p>
+            </div>
+
+            <!-- Digitaleksper -->
+            <div class="col-md-2 col-lg-2 col-xl-2 mx-auto mb-4">
+              <!-- Links -->
+              <h6 class="fw-bold mb-2">Digitaleksper.com</h6>
+              <section class="border-bottom mb-4"></section>
+              <p>
+                <a
+                  href="https://digitaleksper.com/hakkimizda/"
+                  class="text-reset"
+                  >Hakkımızda</a
+                >
+              </p>
+              <p>
+                <a
+                  href="https://digitaleksper.com/referanslar/"
+                  class="text-reset"
+                  >Referanslar</a
+                >
+              </p>
+              <p>
+                <a href="https://digitaleksper.com/blog/" class="text-reset"
+                  >Blog</a
+                >
+              </p>
+              <p>
+                <a href="https://digitaleksper.com/iletisim/" class="text-reset"
+                  >İletişim</a
+                >
+              </p>
+              <p>
+                <a
+                  href="https://digitaleksper.com/veri-gizliligi/"
+                  class="text-reset"
+                  >Veri Gizliliği</a
+                >
+              </p>
+              <p>
+                <a
+                  href="https://digitaleksper.com/yasal-uyarilar/"
+                  class="text-reset"
+                  >Yasal Uyarılar</a
+                >
+              </p>
+              <p>
+                <a
+                  href="https://digitaleksper.com/banka-hesap-bilgileri/"
+                  class="text-reset"
+                  >Banka Hesap Bilgileri</a
+                >
+              </p>
+            </div>
+
+            <!-- Hizmetlerimiz -->
+            <div class="col-md-2 col-lg-2 col-xl-2 mx-auto mb-4">
+              <!-- Links -->
+              <h6 class="fw-bold mb-2">Hizmetlerimiz</h6>
+              <section class="border-bottom mb-4"></section>
+              <p>
+                <a
+                  href="https://digitaleksper.com/web-tasarim/"
+                  class="text-reset"
+                  >Web Tasarım</a
+                >
+              </p>
+              <p>
+                <a
+                  href="https://digitaleksper.com/seo-hizmeti/"
+                  class="text-reset"
+                  >Seo Hizmeti</a
+                >
+              </p>
+              <p>
+                <a
+                  href="https://digitaleksper.com/google-ads-reklamlari/"
+                  class="text-reset"
+                  >Google Ads Reklamları</a
+                >
+              </p>
+              <p>
+                <a
+                  href="https://digitaleksper.com/sosyal-medya-yonetimi/"
+                  class="text-reset"
+                  >Sosyal Medya Yönetimi</a
+                >
+              </p>
+              <p>
+                <a
+                  href="https://digitaleksper.com/sosyal-medya-reklamlari/"
+                  class="text-reset"
+                  >Sosyal Medya Reklamları</a
+                >
+              </p>
+              <p>
+                <a
+                  href="https://digitaleksper.com/backlink-hizmeti/"
+                  class="text-reset"
+                  >Backlink Hizmeti</a
+                >
+              </p>
+              <p>
+                <a
+                  href="https://digitaleksper.com/destek-sss/"
+                  class="text-reset"
+                  >Destek & S.S.S</a
+                >
+              </p>
+            </div>
+
+            <!-- Dijital Pazarlama -->
+            <div class="col-md-3 col-lg-2 col-xl-2 mx-auto mb-4">
+              <!-- Links -->
+              <h6 class="fw-bold mb-2">Dijtial Pazarlama</h6>
+              <section class="border-bottom mb-4"></section>
+              <p>
+                <a
+                  href="https://digitaleksper.com/google-ads-reklamlari/"
+                  class="text-reset"
+                  >Google Reklam</a
+                >
+              </p>
+              <p>
+                <a
+                  href="https://digitaleksper.com/facebook-reklam/"
+                  class="text-reset"
+                  >Facebook Reklam</a
+                >
+              </p>
+              <p>
+                <a
+                  href="https://digitaleksper.com/instagram-reklam/"
+                  class="text-reset"
+                  >Instagram Reklam</a
+                >
+              </p>
+              <p>
+                <a
+                  href="https://digitaleksper.com/linkedin-reklam/"
+                  class="text-reset"
+                  >LinkedIn Reklam</a
+                >
+              </p>
+              <p>
+                <a
+                  href="https://digitaleksper.com/pinterest-reklam/"
+                  class="text-reset"
+                  >Pinterest Reklam</a
+                >
+              </p>
+              <p>
+                <a
+                  href="https://digitaleksper.com/tiktok-reklam/"
+                  class="text-reset"
+                  >Tiktok Reklam</a
+                >
+              </p>
+              <p>
+                <a
+                  href="https://digitaleksper.com/youtube-reklam/"
+                  class="text-reset"
+                  >YouTube Reklam</a
+                >
+              </p>
+            </div>
+
+            <!-- İletişim -->
+            <div class="col-md-4 col-lg-3 col-xl-3 mx-auto mb-md-0 mb-4">
+              <!-- Links -->
+              <h6 class="fw-bold mb-4">İletişim</h6>
+              <p>
+                <span class="fw-bold">Whatsapp:</span> 0551 002 95 29
+                <br />Caferağa Mahallesi, Moda Cad. No:2 Çakıroğlu İş Hanı
+                Kadıköy / İstanbul
+              </p>
+            </div>
+          </div>
+          <!-- Grid row -->
+        </div>
+      </section>
+      <!-- Section: Links  -->
+      <section class="border-bottom line"></section>
+      <!-- Copyright -->
+      <div class="text-center p-4">
+        <a class="text-reset fw-bold" href="#">
+          Seo Eksper - Mustafa Samet Çalışır &copy;
+          <script>
+            document.write(new Date().getFullYear());
+          </script>
+        </a>
+      </div>
+      <!-- Copyright -->
+    </footer>
+
+    <!-- JS -->
+    <script src="{{ url_for('static', filename='js/error.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/captcha.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/meta_title.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/meta_description.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/meta_keyword.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/meta_author.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/meta_robots.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/meta_publisher.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/twitter_card.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/facebook_open_graph.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/url.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/error.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/heading_title.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/iframe.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/table.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/favicon.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/responsive_design.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/mobile_compatible.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/images_without_alt.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/links_without_title.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/information.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/point.js') }}"></script>
+
+    <!-- Bootstrap JS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.min.js"></script>
+  </body>
+</html>

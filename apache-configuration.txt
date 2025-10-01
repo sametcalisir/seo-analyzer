@@ -1,0 +1,12 @@
+# Wordpress Apache .htaccess file
+
+RewriteEngine On
+
+# /static/ yolunu /seotesti/static/ dizinine yönlendir
+RewriteCond %{REQUEST_URI} ^/static/
+RewriteRule ^static/(.*)$ /seotesti/static/$1 [L]
+
+# Diğer Passenger konfigürasyonları
+PassengerAppRoot "/home/goikski8jy93/seotesti"
+PassengerBaseURI "/seotesti"
+PassengerPython "/home/goikski8jy93/virtualenv/seotesti/3.11/bin/python"
